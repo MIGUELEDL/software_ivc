@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Lancamento } from "@/lib/admin/financeiro-types";
@@ -48,6 +48,49 @@ describe("LancamentoAcoes — ações por status (FINCONC-04)", () => {
       ).toBeTruthy();
     }
   );
+
+  it("FINVIS-02: formulário usa card, labels e inputs do tema escuro", () => {
+    const { container } = render(<LancamentoAcoes lancamento={BASE} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Editar lançamento" })
+    );
+
+    const form = container.querySelector("form");
+    expect(form?.className).toContain("hero-background-admin");
+
+    for (const rotulo of [
+      "Descrição",
+      "Valor (R$)",
+      "Data",
+      "Tipo",
+      "Método de pagamento",
+      "Status",
+      "Categoria — opcional",
+      "Observações — opcional",
+    ]) {
+      expect(screen.getByText(rotulo).className).toContain("text-white/80");
+    }
+
+    for (const id of [
+      "descricao",
+      "valor",
+      "data",
+      "tipo",
+      "metodo",
+      "status",
+      "categoria",
+      "observacoes",
+    ]) {
+      const controle = container.querySelector(`#${id}`);
+      expect(controle?.className).toContain("bg-white/10");
+      expect(controle?.className).toContain("text-white/80");
+    }
+
+    expect(
+      screen.getByRole("button", { name: "Salvar alterações" }).className
+    ).toContain("hero-background-accent");
+  });
 
   it("não renderiza nada para CANCELADO", () => {
     const { container } = render(

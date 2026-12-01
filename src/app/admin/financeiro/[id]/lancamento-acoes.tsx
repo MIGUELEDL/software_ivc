@@ -24,7 +24,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
   const [enviando, setEnviando] = useState(false);
 
   const inputClass =
-    "w-full rounded-lg border border-gray-300 px-4 py-2.5 font-serif text-text-dark focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors";
+    "w-full rounded-lg bg-white/10 border border-white/20 px-4 py-2.5 font-serif text-white/80 focus:border-accent-light outline-none transition-colors";
 
   if (lancamento.status === "CANCELADO") {
     return null;
@@ -132,7 +132,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
         <button
           type="button"
           onClick={() => setAberto((v) => !v)}
-          className="rounded-lg border-2 border-primary text-primary hover:bg-primary hover:text-white font-sans text-sm font-bold px-5 py-2.5 transition-colors"
+          className="rounded-lg bg-primary/5 border-2 border-primary text-primary hover:bg-white/10 hover:text-white/70 font-sans text-sm font-bold px-5 py-2.5 transition-colors cursor-pointer"
         >
           {aberto ? "Fechar edição" : "Editar lançamento"}
         </button>
@@ -140,7 +140,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
           type="button"
           onClick={cancelar}
           disabled={enviando}
-          className="rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-sans text-sm font-bold px-5 py-2.5 transition-colors"
+          className="rounded-lg bg-red-500/15 border-2 border-red-500/60 text-red-500 hover:bg-red-500 hover:text-white disabled:opacity-60 font-sans text-sm font-bold px-5 py-2.5 transition-colors cursor-pointer"
         >
           {enviando ? "Cancelando..." : "Cancelar lançamento"}
         </button>
@@ -158,16 +158,16 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
       {aberto && (
         <form
           onSubmit={salvar}
-          className="rounded-2xl bg-white shadow-xl p-8 sm:p-10 space-y-5"
+          className="rounded-2xl hero-background-admin border border-white/10 shadow-xl p-8 sm:p-10 space-y-5"
         >
-          <h2 className="font-sans text-lg font-bold text-primary">
+          <h2 className="font-sans text-lg font-bold text-white">
             Editar lançamento
           </h2>
 
           <div>
             <label
               htmlFor="descricao"
-              className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+              className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
             >
               Descrição
             </label>
@@ -190,7 +190,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
             <div>
               <label
                 htmlFor="valor"
-                className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+                className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
               >
                 Valor (R$)
               </label>
@@ -217,7 +217,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
             <div>
               <label
                 htmlFor="data"
-                className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+                className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
               >
                 Data
               </label>
@@ -244,7 +244,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
             <div>
               <label
                 htmlFor="tipo"
-                className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+                className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
               >
                 Tipo
               </label>
@@ -274,7 +274,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
             <div>
               <label
                 htmlFor="metodo"
-                className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+                className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
               >
                 Método de pagamento
               </label>
@@ -305,7 +305,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
           <div>
             <label
               htmlFor="status"
-              className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+              className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
             >
               Status
             </label>
@@ -335,7 +335,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
           <div>
             <label
               htmlFor="categoria"
-              className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+              className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
             >
               Categoria — opcional
             </label>
@@ -356,7 +356,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
           <div>
             <label
               htmlFor="observacoes"
-              className="block font-sans text-sm font-semibold text-text-dark mb-1.5"
+              className="block font-sans text-sm font-semibold text-white/80 mb-1.5"
             >
               Observações — opcional
             </label>
@@ -378,14 +378,14 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
             <button
               type="submit"
               disabled={enviando}
-              className="rounded-lg bg-accent hover:bg-accent-light disabled:opacity-60 text-bg-dark font-sans font-bold px-6 py-2.5 transition-colors"
+              className="rounded-lg hero-background-accent hover:bg-accent-light disabled:opacity-60 text-white/90 font-sans font-bold px-6 py-2.5 transition-colors cursor-pointer"
             >
               {enviando ? "Salvando..." : "Salvar alterações"}
             </button>
             <button
               type="button"
               onClick={() => setAberto(false)}
-              className="rounded-lg border-2 border-primary text-primary hover:bg-primary hover:text-white font-sans text-sm font-bold px-5 py-2.5 transition-colors"
+              className="rounded-lg bg-white/20 border-2 border-white/20 text-white/70 hover:bg-white/10 font-sans text-sm font-bold px-5 py-2.5 transition-colors cursor-pointer"
             >
               Cancelar
             </button>

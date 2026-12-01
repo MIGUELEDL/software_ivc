@@ -288,13 +288,29 @@
 - **Date**: 2026-11-30
 - **Status**: active
 
+### AD-036
+- **Decisão**: O detalhe e o formulário de edição do financeiro passam a usar o mesmo tema escuro das telas de edição do painel (`hero-lite-admin` no fundo, `hero-background-admin` nos cards, textos `text-white/*`, inputs `bg-white/10`, botão primário `hero-background-accent`). O padrão é reutilizado por classes CSS existentes; **não** é criado componente compartilhado nesta feature.
+- **Reason**: Pedido visual explícito do operador em 2026-12-01; o financeiro era a única tela de edição fora do padrão escuro, quebrando a consistência do painel.
+- **Trade-off**: As classes de tema ficam duplicadas entre as telas; uma futura extração de componente/tokens pode reduzir a repetição, mas fica fora deste escopo visual.
+- **Scope**: `src/app/admin/financeiro/[id]/page.tsx`, `src/app/admin/financeiro/[id]/lancamento-acoes.tsx` e documentação/testes da feature `financeiro-edicao-visual`.
+- **Date**: 2026-12-01
+- **Status**: active
+
+## Handoff — feature financeiro-edicao-visual — ✅ VERIFIED (2026-12-01)
+
+- **Estado**: Spec (3 ACs, FINVIS-01..03) → Execute → Verifier independente **PASS (3/3 ACs, sensor 12/12, 330/330 testes)**. Sem `tasks.md` (feature visual pequena, validação ancorada direto na spec). `validation.md` (PASS) em `.specs/features/financeiro-edicao-visual/`.
+- **Entregue**: detalhe e formulário de edição do financeiro no tema escuro do painel, reutilizando `hero-lite-admin`, `hero-background-admin`, `text-white/*`, `bg-white/10` e `hero-background-accent`; campos, badges, aviso de fechamento, RBAC, ações por status e submit preservados. Código em `src/app/admin/financeiro/[id]/{page,lancamento-acoes}.tsx`; testes de classe/render, RBAC e campos/badges; AD-036.
+- **Verificação**: `test:ci` 330/330; lint 0 erros/5 warnings pré-existentes; typecheck PASS; build PASS; `validate_spec` 0 erros; `validate_state` 0 erros. Sem runtime adicional (mudança apenas visual).
+- **Commits**: nenhum ainda; 6 arquivos modificados + spec/validation untracked. **Nada pushed**; commit/push aguardam autorização explícita do operador.
+- **Pendente do operador**: autorizar commit/push; conferir visualmente em produção após deploy.
+
 ## Handoff — feature financeiro-editar-conciliado — ✅ VERIFIED (2026-12-01)
 
 - **Estado**: Spec (8 ACs, FINCONC-01..06) → Execute → Verifier independente **PASS (8/8 ACs, sensor 8/8, 326/326 testes)**. Sem `tasks.md` (feature pequena, validação ancorada direto na spec). `validation.md` (PASS) em `.specs/features/financeiro-editar-conciliado/`.
 - **Entregue**: `CONCILIADO` editável via PATCH parcial e cancelável (soft-delete `CANCELADO`); `CANCELADO` continua definitivo; UI mostra ações só em `PENDENTE`/`CONCILIADO`; aviso quando `cash_close_id` existe (snapshot não recalculado); RBAC `requireEscrita("financeiro")` e auditoria `editar`/`cancelar` preservados. Código em `src/lib/admin/financeiro.ts`, rotas PATCH/cancelar, `lancamento-acoes.tsx`, `page.tsx`; probe `scripts/probes-admin-financeiro.sh` com asserts estáticos FINCONC-04/05/06/07; AD-035.
 - **Verificação**: `test:ci` 326/326; lint 0 erros/5 warnings pré-existentes; typecheck PASS; build PASS; probe estático FINCONC OK. Runtime do probe **não executado** (sem servidor local; Supabase dev INACTIVE; produção proibida) — caveat documentado no `validation.md`.
-- **Commits**: nenhum ainda; 5 arquivos de teste novos estão untracked e precisam ser staged. **Nada pushed**; commit/push aguardam autorização explícita do operador.
-- **Pendente do operador**: autorizar commit/push; testar em produção após deploy (82 `CONCILIADO` devem exibir editar/cancelar para ADMIN/FINANCEIRO); rodar o probe runtime quando houver ambiente local. Ruído pré-existente: 3 checks estáticos do dashboard no probe financeiro (card/resumo/hrefs removidos) não são desta feature.
+- **Commits**: `04c01c8` `fix(financeiro): permite editar e cancelar lancamento conciliado`; push `c1c5518..04c01c8` na `main` (deploy Vercel disparado).
+- **Pendente do operador**: testar em produção após deploy (lançamentos `CONCILIADO` devem exibir editar/cancelar para ADMIN/FINANCEIRO); rodar o probe runtime quando houver ambiente local. Ruído pré-existente: 3 checks estáticos do dashboard no probe financeiro (card/resumo/hrefs removidos) não são desta feature.
 
 ## Handoff — publicação pública e README (2026-11-25)
 
