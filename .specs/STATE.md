@@ -301,8 +301,8 @@
 - **Estado**: Spec (3 ACs, FINVIS-01..03) → Execute → Verifier independente **PASS (3/3 ACs, sensor 12/12, 330/330 testes)**. Sem `tasks.md` (feature visual pequena, validação ancorada direto na spec). `validation.md` (PASS) em `.specs/features/financeiro-edicao-visual/`.
 - **Entregue**: detalhe e formulário de edição do financeiro no tema escuro do painel, reutilizando `hero-lite-admin`, `hero-background-admin`, `text-white/*`, `bg-white/10` e `hero-background-accent`; campos, badges, aviso de fechamento, RBAC, ações por status e submit preservados. Código em `src/app/admin/financeiro/[id]/{page,lancamento-acoes}.tsx`; testes de classe/render, RBAC e campos/badges; AD-036.
 - **Verificação**: `test:ci` 330/330; lint 0 erros/5 warnings pré-existentes; typecheck PASS; build PASS; `validate_spec` 0 erros; `validate_state` 0 erros. Sem runtime adicional (mudança apenas visual).
-- **Commits**: nenhum ainda; 6 arquivos modificados + spec/validation untracked. **Nada pushed**; commit/push aguardam autorização explícita do operador.
-- **Pendente do operador**: autorizar commit/push; conferir visualmente em produção após deploy.
+- **Commits**: `bd1bd64` `feat(financeiro): aplica tema escuro na edicao do lancamento`; push `04c01c8..bd1bd64` na `main` (deploy Vercel disparado).
+- **Pendente do operador**: conferir visualmente em produção após deploy.
 
 ## Handoff — feature financeiro-editar-conciliado — ✅ VERIFIED (2026-12-01)
 
