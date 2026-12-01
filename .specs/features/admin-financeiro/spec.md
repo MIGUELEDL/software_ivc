@@ -61,6 +61,8 @@ A igreja Virtude Cristã precisa de um módulo financeiro no painel administrati
 11. WHEN a user queries a non-existent transaction THEN the system SHALL return 404 with `{ error: "nao_encontrado" }`  <!-- unwanted-behavior -->
 12. THE system SHALL enforce RLS via `can_access('financeiro', ...)` — SELECT for roles with `ler`, INSERT/UPDATE for `escrever`, no DELETE policy (soft-delete by CANCELADO)  <!-- ubiquitous -->
 
+> **Revisão 2026-11-30:** AC-8, AC-10 e o edge case de `cash_close` foram supersedidos por `.specs/features/financeiro-editar-conciliado/spec.md` (FINCONC-01..06). O histórico acima permanece como registro do comportamento original.
+
 **Independent Test**: Login as FINANCEIRO, create a receita (descrição="Dízimo", valor=100, tipo=RECEITA, método=PIX, data=2026-09-15), verify 201 + entry appears in list. Try create with valor=-1 → 400. Try create as LIDER → 403.
 
 ---
@@ -139,7 +141,7 @@ A igreja Virtude Cristã precisa de um módulo financeiro no painel administrati
 - IF a transaction has valor=0 THEN the system SHALL accept it (zero-value transactions are valid, e.g., a donation确认 with no amount)
 - IF the webhook payload contains an `external_reference` matching an existing PENDENTE transaction THEN the system SHALL update status to CONCILIADO (not create duplicate)
 - IF two cash closes overlap in period THEN the system SHALL allow it (no uniqueness constraint on periods — manual control)
-- IF a CONCILIADO transaction is part of a cash_close THEN it SHALL still be viewable but not editable
+- IF a CONCILIADO transaction is part of a cash_close THEN it SHALL still be viewable but not editable (superseded: agora editável/cancelável com aviso de snapshot — FINCONC-05)
 - WHEN the server is down during webhook receipt THEN Mercado Pago will retry — idempotency on event_id prevents duplicates
 
 ---

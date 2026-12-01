@@ -3,7 +3,6 @@ import { requireEscrita, authAdmin, erroCampos } from "@/lib/admin/http";
 import {
   atualizarLancamento,
   buscarLancamento,
-  LancamentoConciliadoError,
   LancamentoNaoEncontradoError,
   type LancamentoPatch,
 } from "@/lib/admin/financeiro";
@@ -40,10 +39,10 @@ export async function GET(
 
 /**
  * PATCH /api/admin/financeiro/[id] — atualiza apenas os campos enviados de um
- * lançamento PENDENTE (FIN-05/AC-7). Guarda de escrita `financeiro`; campo
- * inválido → 400 `{error, campos}` (AC-4); lançamento CONCILIADO → 400
- * `{error:"transacao_conciliada"}` (AC-8); inexistente → 404
- * `{error:"nao_encontrado"}` (AC-11). Sucesso → 200 `{ lancamento }`.
+ * lançamento PENDENTE ou CONCILIADO (FIN-05/AC-7, FINCONC-01). Guarda de
+ * escrita `financeiro`; campo inválido → 400 `{error, campos}` (AC-4);
+ * inexistente → 404 `{error:"nao_encontrado"}` (AC-11). Sucesso → 200
+ * `{ lancamento }`.
  */
 export async function PATCH(
   request: Request,
@@ -88,12 +87,6 @@ export async function PATCH(
     });
     return NextResponse.json({ lancamento });
   } catch (error) {
-    if (error instanceof LancamentoConciliadoError) {
-      return NextResponse.json(
-        { error: "transacao_conciliada" },
-        { status: 400 }
-      );
-    }
     if (error instanceof LancamentoNaoEncontradoError) {
       return NextResponse.json({ error: "nao_encontrado" }, { status: 404 });
     }

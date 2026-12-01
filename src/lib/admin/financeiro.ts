@@ -36,15 +36,7 @@ export class LancamentoNaoEncontradoError extends Error {
   }
 }
 
-/** Lançamento CONCILIADO não pode ser editado — caller mapeia 400 (FIN-05/AC-8). */
-export class LancamentoConciliadoError extends Error {
-  constructor() {
-    super("transacao_conciliada");
-    this.name = "LancamentoConciliadoError";
-  }
-}
-
-/** Lançamento não-PENDENTE não pode ser cancelado — caller mapeia 400 (AC-10). */
+/** Lançamento CANCELADO não pode ser cancelado de novo — caller mapeia 400 (FINCONC-03). */
 export class LancamentoNaoCancelavelError extends Error {
   constructor() {
     super("transacao_nao_cancelavel");
@@ -186,7 +178,7 @@ export async function criarLancamento(
 
 /**
  * Atualiza apenas os campos enviados de um lançamento (FIN-05/AC-7).
- * Lançamento CONCILIADO → `LancamentoConciliadoError` (400, AC-8).
+ * Lançamento PENDENTE ou CONCILIADO é editável (FINCONC-01).
  * Inexistente → `LancamentoNaoEncontradoError` (404, AC-11).
  * Reanota `updated_at`.
  */
@@ -198,7 +190,7 @@ export async function atualizarLancamento(
 
   const { data: existente, error: erroLeitura } = await supabase
     .from("transactions")
-    .select("id, status")
+    .select("id")
     .eq("id", id)
     .maybeSingle();
 
@@ -207,9 +199,6 @@ export async function atualizarLancamento(
   }
   if (!existente) {
     throw new LancamentoNaoEncontradoError();
-  }
-  if (existente.status === "CONCILIADO") {
-    throw new LancamentoConciliadoError();
   }
 
   const dados: Record<string, unknown> = {
@@ -242,9 +231,10 @@ export async function atualizarLancamento(
 }
 
 /**
- * Cancela um lançamento PENDENTE (soft-delete, FIN-05/AC-9): status →
- * `CANCELADO`. Lançamento não-PENDENTE → `LancamentoNaoCancelavelError`
- * (400, AC-10). Inexistente → `LancamentoNaoEncontradoError` (404, AC-11).
+ * Cancela um lançamento PENDENTE ou CONCILIADO (soft-delete, FIN-05/AC-9):
+ * status → `CANCELADO` (FINCONC-02). Lançamento já `CANCELADO` →
+ * `LancamentoNaoCancelavelError` (400, FINCONC-03). Inexistente →
+ * `LancamentoNaoEncontradoError` (404, AC-11).
  */
 export async function cancelarLancamento(id: string): Promise<Lancamento> {
   const supabase = await createServerClient();
@@ -261,7 +251,7 @@ export async function cancelarLancamento(id: string): Promise<Lancamento> {
   if (!existente) {
     throw new LancamentoNaoEncontradoError();
   }
-  if (existente.status !== "PENDENTE") {
+  if (existente.status === "CANCELADO") {
     throw new LancamentoNaoCancelavelError();
   }
 

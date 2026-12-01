@@ -9,9 +9,9 @@ import { registrarAuditoria, extrairInfoRequest } from "@/lib/admin/auditoria";
 
 /**
  * POST /api/admin/financeiro/[id]/cancelar — cancela um lançamento PENDENTE
- * (soft-delete, FIN-05/AC-9): status → `CANCELADO`. Guarda de escrita
- * `financeiro`; lançamento não-PENDENTE → 400
- * `{error:"transacao_nao_cancelavel"}` (AC-10); inexistente → 404
+ * ou CONCILIADO (soft-delete, FIN-05/AC-9, FINCONC-02): status →
+ * `CANCELADO`. Guarda de escrita `financeiro`; lançamento já `CANCELADO` →
+ * 400 `{error:"transacao_nao_cancelavel"}` (FINCONC-03); inexistente → 404
  * `{error:"nao_encontrado"}` (AC-11). Sucesso → 200 `{ lancamento }`.
  */
 export async function POST(

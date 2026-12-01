@@ -10,11 +10,11 @@ import {
 } from "@/lib/admin/financeiro-types";
 
 /**
- * Ações de escrita do detalhe do lançamento (FIN-05/AC-7/9/10): editar (PATCH
- * parcial em `/api/admin/financeiro/[id]`) e cancelar (POST
- * `/api/admin/financeiro/[id]/cancelar`, PENDENTE → CANCELADO). Somente para
- * lançamentos PENDENTE — CONCILIADO é imutável (AC-8) e CANCELADO é
- * definitivo (AC-10); o componente retorna `null` nesses casos.
+ * Ações de escrita do detalhe do lançamento (FIN-05/AC-7/9/10, FINCONC-01/02):
+ * editar (PATCH parcial em `/api/admin/financeiro/[id]`) e cancelar (POST
+ * `/api/admin/financeiro/[id]/cancelar`, PENDENTE/CONCILIADO → CANCELADO).
+ * CANCELADO é definitivo (FINCONC-03) e o componente retorna `null` nesse
+ * caso.
  */
 export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
   const router = useRouter();
@@ -26,7 +26,7 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
   const inputClass =
     "w-full rounded-lg border border-gray-300 px-4 py-2.5 font-serif text-text-dark focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-colors";
 
-  if (lancamento.status !== "PENDENTE") {
+  if (lancamento.status === "CANCELADO") {
     return null;
   }
 
@@ -105,13 +105,6 @@ export function LancamentoAcoes({ lancamento }: { lancamento: Lancamento }) {
 
       if (resposta.status === 400 && corpo?.campos) {
         setCamposErro(corpo.campos as Record<string, string>);
-        return;
-      }
-
-      if (resposta.status === 400 && corpo?.error === "transacao_conciliada") {
-        setMensagem(
-          "Este lançamento já foi conciliado e não pode ser editado."
-        );
         return;
       }
 

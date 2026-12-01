@@ -17,8 +17,8 @@
 #   anon: SEM policy anon em transactions -> API 401 / pagina redirect login.
 #
 # Re-runnable: nomes `Probe Lanc $RANDOM$RANDOM`; create -> act -> cleanup
-# (cancelar lancamentos PENDENTE criados). TRAP no EXIT restaura seeds
-# Dízimo/Aluguel p/ PENDENTE (best effort).
+# (cancelar lancamentos PENDENTE/CONCILIADO criados). TRAP no EXIT restaura
+# seeds Dízimo/Aluguel p/ PENDENTE (best effort).
 #
 # Nota: sem DELETE route/policy em transactions (FIN-05) — lancamentos
 # cancelados tornam-se residuos CANCELADO (nao hard-delete). Fechamentos de
@@ -43,6 +43,7 @@ LISTA="$ROOT/src/app/admin/financeiro/page.tsx"
 NOVA_PAGE="$ROOT/src/app/admin/financeiro/nova/page.tsx"
 NOVA_FORM="$ROOT/src/app/admin/financeiro/nova/page.tsx"
 DETALHE="$ROOT/src/app/admin/financeiro/[id]/page.tsx"
+ACOES="$ROOT/src/app/admin/financeiro/[id]/lancamento-acoes.tsx"
 FECH_PAGE="$ROOT/src/app/admin/financeiro/fechamento/page.tsx"
 FECH_BTN="$ROOT/src/app/admin/financeiro/fechamento/fechar-caixa-button.tsx"
 DASHBOARD="$ROOT/src/app/admin/page.tsx"
@@ -170,7 +171,7 @@ if grep -q 'export async function previewFechamentoCaixa' "$SERVICE"; then
 else
   ko "service: previewFechamentoCaixa ausente (AC-21)"
 fi
-for err in LancamentoNaoEncontradoError LancamentoConciliadoError LancamentoNaoCancelavelError; do
+for err in LancamentoNaoEncontradoError LancamentoNaoCancelavelError; do
   if grep -q "class $err" "$SERVICE"; then
     ok "service: $err presente"
   else
@@ -187,17 +188,18 @@ if grep -q 'status: dados.status ?? "PENDENTE"' "$SERVICE"; then
 else
   ko "criarLancamento: default PENDENTE ausente (AC-3)"
 fi
-if grep -q 'existente.status === "CONCILIADO"' "$SERVICE" \
-  && grep -q 'throw new LancamentoConciliadoError()' "$SERVICE"; then
-  ok "atualizarLancamento: CONCILIADO nao editavel (AC-8)"
+if grep -q 'export async function atualizarLancamento' "$SERVICE" \
+  && ! grep -q 'existente.status === "CONCILIADO"' "$SERVICE" \
+  && ! grep -q 'LancamentoConciliadoError' "$SERVICE"; then
+  ok "atualizarLancamento: CONCILIADO editavel, sem guarda (FINCONC-01)"
 else
-  ko "atualizarLancamento: guarda CONCILIADO ausente (AC-8)"
+  ko "atualizarLancamento: guarda CONCILIADO ainda presente (FINCONC-01)"
 fi
-if grep -q 'existente.status !== "PENDENTE"' "$SERVICE" \
+if grep -q 'existente.status === "CANCELADO"' "$SERVICE" \
   && grep -q 'throw new LancamentoNaoCancelavelError()' "$SERVICE"; then
-  ok "cancelarLancamento: so PENDENTE cancela (AC-10)"
+  ok "cancelarLancamento: apenas CANCELADO bloqueia (FINCONC-02/03)"
 else
-  ko "cancelarLancamento: guarda nao-cancelavel ausente (AC-10)"
+  ko "cancelarLancamento: guarda de CANCELADO ausente (FINCONC-02/03)"
 fi
 if grep -q '.eq("status", "CONCILIADO")' "$SERVICE" \
   && grep -q '.is("cash_close_id", null)' "$SERVICE"; then
@@ -274,22 +276,40 @@ else
   ko "GET financeiro incompleto"
 fi
 if grep -q 'validarLancamento(body, "parcial")' "$ID_ROUTE" \
-  && grep -q 'LancamentoConciliadoError' "$ID_ROUTE" \
-  && grep -q 'transacao_conciliada' "$ID_ROUTE" \
+  && grep -q 'requireEscrita("financeiro")' "$ID_ROUTE" \
+  && grep -q 'acao: "editar"' "$ID_ROUTE" \
+  && ! grep -q 'LancamentoConciliadoError' "$ID_ROUTE" \
+  && ! grep -q 'transacao_conciliada' "$ID_ROUTE" \
   && grep -q 'LancamentoNaoEncontradoError' "$ID_ROUTE" \
   && grep -q 'nao_encontrado' "$ID_ROUTE" \
   && grep -q 'status: 404' "$ID_ROUTE"; then
-  ok "PATCH [id]: parcial + 400 conciliada + 404 nao_encontrado (AC-7/8/11)"
+  ok "PATCH [id]: parcial + guard + auditoria editar + 404, sem bloqueio CONCILIADO (FINCONC-01/06/07)"
 else
-  ko "PATCH [id] incompleto"
+  ko "PATCH [id] incompleto (FINCONC-01/06/07)"
 fi
 if grep -q 'requireEscrita("financeiro")' "$CANCEL_ROUTE" \
   && grep -q 'cancelarLancamento(id)' "$CANCEL_ROUTE" \
+  && grep -q 'acao: "cancelar"' "$CANCEL_ROUTE" \
   && grep -q 'LancamentoNaoCancelavelError' "$CANCEL_ROUTE" \
   && grep -q 'transacao_nao_cancelavel' "$CANCEL_ROUTE"; then
-  ok "POST [id]/cancelar: guard + 400 transacao_nao_cancelavel (AC-9/10)"
+  ok "POST [id]/cancelar: guard + auditoria cancelar + 400 transacao_nao_cancelavel (FINCONC-02/03/06)"
 else
-  ko "POST [id]/cancelar incompleto (AC-9/10)"
+  ko "POST [id]/cancelar incompleto (FINCONC-02/03/06)"
+fi
+if grep -q 'lancamento.status === "CANCELADO"' "$ACOES" \
+  && ! grep -q 'lancamento.status !== "PENDENTE"' "$ACOES"; then
+  ok "LancamentoAcoes: acoes em PENDENTE/CONCILIADO, ocultas em CANCELADO (FINCONC-04)"
+else
+  ko "LancamentoAcoes: guarda por status incorreta (FINCONC-04)"
+fi
+if grep -q 'lancamento.status !== "CANCELADO"' "$DETALHE" \
+  && grep -q 'lancamento.status === "CONCILIADO"' "$DETALHE" \
+  && grep -q 'lancamento.cash_close_id' "$DETALHE" \
+  && grep -q '<LancamentoAcoes' "$DETALHE" \
+  && grep -q 'não recalcula o snapshot já registrado' "$DETALHE"; then
+  ok "Detalhe: faixa para CONCILIADO + aviso de cash_close (FINCONC-04/05)"
+else
+  ko "Detalhe: faixa/aviso de CONCILIADO ausente (FINCONC-04/05)"
 fi
 if grep -q 'listarFechamentos()' "$FECH_ROUTE" \
   && grep -q 'fecharCaixa()' "$FECH_ROUTE" \
@@ -640,14 +660,45 @@ if [ -n "$A_ID" ]; then
   patch_conciliada_pre="$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR_FIN" -X PATCH "$BASE_URL/api/admin/financeiro/$A_ID" \
     -H 'Content-Type: application/json' -d '{"categoria":"Oferta"}' || true)"
   if [ "$patch_conciliada_pre" = "200" ]; then
-    ok "PATCH CANCELADO permite edicao (sem guarda p/ cancelado, AC-8 cobre CONCILIADO)"
+    ok "PATCH CANCELADO permite edicao (sem guarda p/ cancelado, FINCONC-03 cobre o cancelamento)"
   else
     ko "PATCH CANCELADO -> $patch_conciliada_pre"
+  fi
+
+  printf '%s\n' '-- runtime: CONCILIADO editavel e cancelavel (FINCONC-01/02)'
+  cc_out="$(curl -s -w '\n%{http_code}' -b "$JAR_FIN" -X POST "$BASE_URL/api/admin/financeiro" \
+    -H 'Content-Type: application/json' \
+    -d "{\"descricao\":\"Probe Conciliado ${RAND_SUFIXO}\",\"valor\":10,\"tipo\":\"RECEITA\",\"metodo\":\"PIX\",\"data\":\"$(date +%F)\"}" || true)"
+  CC_ID="$(printf '%s' "${cc_out%$'\n'*}" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')"
+  if [ -n "$CC_ID" ]; then
+    cc_edit="$(curl -s -w '\n%{http_code}' -b "$JAR_FIN" -X PATCH "$BASE_URL/api/admin/financeiro/$CC_ID" \
+      -H 'Content-Type: application/json' \
+      -d '{"status":"CONCILIADO","descricao":"Probe Conciliado Editado"}' || true)"
+    cc_edit_http="${cc_edit##*$'\n'}"
+    cc_edit_body="${cc_edit%$'\n'*}"
+    if [ "$cc_edit_http" = "200" ] \
+      && printf '%s' "$cc_edit_body" | grep -q '"status":"CONCILIADO"' \
+      && printf '%s' "$cc_edit_body" | grep -q 'Probe Conciliado Editado'; then
+      ok "PATCH CONCILIADO -> 200 com alteracao persistida (FINCONC-01)"
+    else
+      ko "PATCH CONCILIADO -> $cc_edit_http sem alteracao (FINCONC-01)"
+    fi
+
+    cc_cancel="$(curl -s -w '\n%{http_code}' -b "$JAR_FIN" -X POST "$BASE_URL/api/admin/financeiro/$CC_ID/cancelar" || true)"
+    cc_cancel_http="${cc_cancel##*$'\n'}"
+    cc_cancel_body="${cc_cancel%$'\n'*}"
+    if [ "$cc_cancel_http" = "200" ] && printf '%s' "$cc_cancel_body" | grep -q '"status":"CANCELADO"'; then
+      ok "cancelar CONCILIADO -> 200 CANCELADO (FINCONC-02)"
+    else
+      ko "cancelar CONCILIADO -> $cc_cancel_http sem CANCELADO (FINCONC-02)"
+    fi
+  else
+    ko "nao foi possivel criar lancamento para testar CONCILIADO (FINCONC-01/02)"
   fi
 fi
 
 # =====================================================================
-# RUNTIME — WRITE-ONLY echo: webhook approved cria + PATCH CONCILIADO (AC-8/16)
+# RUNTIME — WRITE-ONLY echo: webhook approved cria transacao (AC-16)
 # =====================================================================
 printf '%s\n' '-- runtime: webhook approved (AC-16) + idempotencia (AC-14)'
 WH_REF="pay-${RAND_SUFIXO}000"
@@ -763,17 +814,21 @@ for RID in "$R1_ID" "$R2_ID"; do
     -H 'Content-Type: application/json' -d '{"status":"CONCILIADO"}' -o /dev/null 2>/dev/null || true
 done
 
-printf '%s\n' '-- runtime: PATCH em transacao CONCILIADO -> 400 (AC-8)'
+printf '%s\n' '-- runtime: PATCH em transacao CONCILIADO -> 200 (FINCONC-01)'
 if [ -n "$R1_ID" ]; then
-  patch_conc="$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR_FIN" -X PATCH "$BASE_URL/api/admin/financeiro/$R1_ID" \
+  patch_conc="$(curl -s -w '\n%{http_code}' -b "$JAR_FIN" -X PATCH "$BASE_URL/api/admin/financeiro/$R1_ID" \
     -H 'Content-Type: application/json' -d '{"descricao":"edit conciliada"}' || true)"
-  if [ "$patch_conc" = "400" ]; then
-    ok "PATCH transacao CONCILIADO -> 400 transacao_conciliada (AC-8)"
+  patch_conc_http="${patch_conc##*$'\n'}"
+  patch_conc_body="${patch_conc%$'\n'*}"
+  if [ "$patch_conc_http" = "200" ] \
+    && printf '%s' "$patch_conc_body" | grep -q 'edit conciliada' \
+    && printf '%s' "$patch_conc_body" | grep -q '"status":"CONCILIADO"'; then
+    ok "PATCH transacao CONCILIADO -> 200 com alteracao persistida (FINCONC-01)"
   else
-    ko "PATCH transacao CONCILIADO -> $patch_conc (esperado 400, AC-8)"
+    ko "PATCH transacao CONCILIADO -> $patch_conc_http sem alteracao (FINCONC-01)"
   fi
 else
-  ko "R1_ID vazio — nao foi possivel testar PATCH em CONCILIADO (AC-8)"
+  ko "R1_ID vazio — nao foi possivel testar PATCH em CONCILIADO (FINCONC-01)"
 fi
 
 printf '%s\n' '-- runtime: preview page (AC-21) — valores exatos SO no bloco do preview'
@@ -910,6 +965,7 @@ fi
 
 # cleanup final best effort (trap tambem faz)
 : > "$LEFTOVER"
+[ -n "${CC_ID:-}" ] && printf '%s\n' "$CC_ID" >> "$LEFTOVER"
 [ -n "${C1_ID:-}" ] && printf '%s\n' "$C1_ID" >> "$LEFTOVER"
 [ -n "${C2_ID:-}" ] && printf '%s\n' "$C2_ID" >> "$LEFTOVER"
 [ -n "${C3_ID:-}" ] && printf '%s\n' "$C3_ID" >> "$LEFTOVER"

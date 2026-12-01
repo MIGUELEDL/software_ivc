@@ -17,7 +17,7 @@ O projeto nasceu da rotina real da igreja: processos manuais, engessados e ultra
 - Cartão de membro com código de barras Code 128 gerado no próprio projeto e validade anual calculada por regra de negócio.
 - PIX BR Code gerado em tempo real, sem imagem estática.
 - Auditoria append-only das ações sensíveis.
-- 310 testes automatizados, mutação de 100% nos módulos críticos e CI em dois jobs.
+- 326 testes automatizados, mutação de 100% nos módulos críticos e CI em dois jobs.
 - Custo fixo próximo de zero com Vercel Hobby e Supabase Free.
 
 ## Funcionalidades
@@ -66,8 +66,8 @@ O projeto nasceu da rotina real da igreja: processos manuais, engessados e ultra
 
 | Métrica | Valor |
 | --- | --- |
-| Funcionalidades especificadas | 32 |
-| Testes automatizados | 310 |
+| Funcionalidades especificadas | 33 |
+| Testes automatizados | 326 |
 | Mutação no domínio crítico | 100%, zero sobreviventes |
 | Migrações SQL versionadas | 28 |
 | Tabelas no banco | 14 |
@@ -160,7 +160,7 @@ A aplicação fica disponível em `http://localhost:3000`. O login de membros es
 
 ## Testes e qualidade
 
-- 310 testes automatizados com Vitest, cobrindo domínio, serviços e componentes.
+- 326 testes automatizados com Vitest, cobrindo domínio, serviços e componentes.
 - Teste de mutação com Stryker nos módulos críticos (Code 128, validade do cartão, cartão, documentos e PIX), com barreira de 100% e zero mutantes sobreviventes.
 - Probes de integração em bash para rotas, SSR e banco, executados por feature.
 - CI em dois jobs: lint, tipos, build, testes e probes sem dependência externa; validação estrutural das especificações.
@@ -179,7 +179,7 @@ A aplicação fica disponível em `http://localhost:3000`. O login de membros es
 
 ## Processo de desenvolvimento
 
-O projeto segue Spec-Driven Development. Cada funcionalidade tem uma especificação com critérios de aceitação em EARS, tarefas atômicas e validação independente com evidências. São 32 funcionalidades especificadas e 34 decisões de arquitetura e produto registradas em `.specs/STATE.md`; a rastreabilidade entre requisitos, especificações e testes está em [`docs/coverage-matrix.md`](docs/coverage-matrix.md).
+O projeto segue Spec-Driven Development. Cada funcionalidade tem uma especificação com critérios de aceitação em EARS, tarefas atômicas e validação independente com evidências. São 33 funcionalidades especificadas e 35 decisões de arquitetura e produto registradas em `.specs/STATE.md`; a rastreabilidade entre requisitos, especificações e testes está em [`docs/coverage-matrix.md`](docs/coverage-matrix.md).
 
 ## Deploy
 

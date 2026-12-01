@@ -280,6 +280,22 @@
 - **Date**: 2026-10-18
 - **Status**: active
 
+### AD-035
+- **Decisão**: Lançamentos financeiros `CONCILIADO` deixam de ser imutáveis: usuários com `financeiro:escrever` podem editar (PATCH parcial) e cancelar (soft-delete para `CANCELADO`). As ações aparecem no detalhe para `PENDENTE` e `CONCILIADO`; `CANCELADO` continua definitivo. Se o lançamento tiver `cash_close_id`, a UI avisa que o snapshot do fechamento não é recalculado.
+- **Reason**: Erros operacionais de valor/descrição/tipo/método/data acontecem; bloquear a correção empurra o ajuste para fora do sistema e quebra a trilha de auditoria. Pedido explícito do operador em 2026-11-30.
+- **Trade-off**: O snapshot de um fechamento já gravado pode divergir do lançamento corrigido; a divergência fica explícita no aviso e o histórico de edições permanece em `audit_logs`. `CANCELADO` não é reaberto por esta decisão.
+- **Scope**: `src/lib/admin/financeiro.ts`, rotas PATCH/cancelar, detalhe do lançamento, probe `scripts/probes-admin-financeiro.sh`, specs do financeiro.
+- **Date**: 2026-11-30
+- **Status**: active
+
+## Handoff — feature financeiro-editar-conciliado — ✅ VERIFIED (2026-12-01)
+
+- **Estado**: Spec (8 ACs, FINCONC-01..06) → Execute → Verifier independente **PASS (8/8 ACs, sensor 8/8, 326/326 testes)**. Sem `tasks.md` (feature pequena, validação ancorada direto na spec). `validation.md` (PASS) em `.specs/features/financeiro-editar-conciliado/`.
+- **Entregue**: `CONCILIADO` editável via PATCH parcial e cancelável (soft-delete `CANCELADO`); `CANCELADO` continua definitivo; UI mostra ações só em `PENDENTE`/`CONCILIADO`; aviso quando `cash_close_id` existe (snapshot não recalculado); RBAC `requireEscrita("financeiro")` e auditoria `editar`/`cancelar` preservados. Código em `src/lib/admin/financeiro.ts`, rotas PATCH/cancelar, `lancamento-acoes.tsx`, `page.tsx`; probe `scripts/probes-admin-financeiro.sh` com asserts estáticos FINCONC-04/05/06/07; AD-035.
+- **Verificação**: `test:ci` 326/326; lint 0 erros/5 warnings pré-existentes; typecheck PASS; build PASS; probe estático FINCONC OK. Runtime do probe **não executado** (sem servidor local; Supabase dev INACTIVE; produção proibida) — caveat documentado no `validation.md`.
+- **Commits**: nenhum ainda; 5 arquivos de teste novos estão untracked e precisam ser staged. **Nada pushed**; commit/push aguardam autorização explícita do operador.
+- **Pendente do operador**: autorizar commit/push; testar em produção após deploy (82 `CONCILIADO` devem exibir editar/cancelar para ADMIN/FINANCEIRO); rodar o probe runtime quando houver ambiente local. Ruído pré-existente: 3 checks estáticos do dashboard no probe financeiro (card/resumo/hrefs removidos) não são desta feature.
+
 ## Handoff — publicação pública e README (2026-11-25)
 
 - **Estado**: repositório público; histórico reescrito e force-pushed em 2026-11-24.

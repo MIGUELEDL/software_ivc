@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ArrowLeft,
   CalendarDays,
   CircleDollarSign,
@@ -21,8 +22,9 @@ import { LancamentoAcoes } from "./lancamento-acoes";
  * valor R$, badges de `tipo`/`status`, método, data, categoria, observações,
  * `created_at`/`updated_at`. Guarda de leitura `financeiro` (403 se não ler);
  * inexistente → `notFound()` (404, AC-11). Ações de escrita (editar PATCH —
- * AC-7 — e cancelar — AC-9) só para escritores, via `<LancamentoAcoes />`
- * (client). CONCILIADO/CANCELADO são somente-leitura (AC-8/10).
+ * AC-7 — e cancelar — AC-9) para PENDENTE e CONCILIADO (FINCONC-01/02), só
+ * para escritores, via `<LancamentoAcoes />` (client). CANCELADO é
+ * somente-leitura (FINCONC-03).
  */
 export default async function LancamentoDetalhePage({
   params,
@@ -217,12 +219,34 @@ export default async function LancamentoDetalhePage({
             </div>
           </dl>
 
-          {escritor && lancamento.status === "PENDENTE" && (
-            <div className="mt-6 flex items-center gap-3 border-t border-text-dark/10 pt-5">
-              <Pencil size={16} className="text-primary" aria-hidden="true" />
-              <span className="font-serif text-sm text-text-dark/70">
-                Lançamento pendente — edite ou cancele abaixo.
-              </span>
+          {escritor && lancamento.status !== "CANCELADO" && (
+            <div className="mt-6 flex items-start gap-3 border-t border-text-dark/10 pt-5">
+              <Pencil
+                size={16}
+                className="mt-0.5 text-primary"
+                aria-hidden="true"
+              />
+              <div>
+                <span className="font-serif text-sm text-text-dark/70">
+                  {lancamento.status === "CONCILIADO"
+                    ? "Lançamento conciliado — edite ou cancele abaixo."
+                    : "Lançamento pendente — edite ou cancele abaixo."}
+                </span>
+                {lancamento.status === "CONCILIADO" &&
+                  lancamento.cash_close_id && (
+                    <p className="mt-2 flex items-start gap-2 font-serif text-sm text-amber-700">
+                      <AlertTriangle
+                        size={15}
+                        className="mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Este lançamento faz parte de um fechamento de caixa. A
+                        alteração não recalcula o snapshot já registrado.
+                      </span>
+                    </p>
+                  )}
+              </div>
             </div>
           )}
         </div>
